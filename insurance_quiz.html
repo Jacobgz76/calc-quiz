@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auto Insurance Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #0f0f0f;
+    color: #f0ede6;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 620px;
+  }
+
+  .header {
+    margin-bottom: 2rem;
+    text-align: center;
+  }
+
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    font-weight: 400;
+    color: #f0ede6;
+    line-height: 1.2;
+  }
+
+  .header p {
+    font-size: 14px;
+    color: #888;
+    margin-top: 6px;
+  }
+
+  .score-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 1.5rem;
+  }
+
+  .score-num {
+    font-size: 24px;
+    font-weight: 500;
+    color: #f0ede6;
+    min-width: 52px;
+  }
+
+  .score-sub {
+    font-size: 12px;
+    color: #666;
+  }
+
+  .progress {
+    flex: 1;
+    height: 3px;
+    background: #222;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: #c8a96e;
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  .q-counter {
+    font-size: 13px;
+    color: #555;
+  }
+
+  .card {
+    background: #181818;
+    border: 1px solid #2a2a2a;
+    border-radius: 16px;
+    padding: 2rem;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #c8a96e;
+    background: rgba(200, 169, 110, 0.1);
+    border: 1px solid rgba(200, 169, 110, 0.25);
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+  }
+
+  .scenario {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #f0ede6;
+    margin-bottom: 1.5rem;
+  }
+
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .choice {
+    background: #111;
+    border: 1px solid #2a2a2a;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    text-align: left;
+    color: #ccc;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+    line-height: 1.4;
+  }
+
+  .choice:hover:not(:disabled) {
+    border-color: #444;
+    color: #f0ede6;
+    background: #1a1a1a;
+  }
+
+  .choice.correct {
+    background: rgba(100, 190, 120, 0.12);
+    border-color: #4a9e60;
+    color: #7dce90;
+  }
+
+  .choice.wrong {
+    background: rgba(220, 80, 80, 0.1);
+    border-color: #c04040;
+    color: #e07070;
+  }
+
+  .choice.reveal {
+    background: rgba(100, 190, 120, 0.12);
+    border-color: #4a9e60;
+    color: #7dce90;
+  }
+
+  .feedback {
+    margin-top: 1.25rem;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.6;
+    display: none;
+  }
+
+  .feedback.show { display: block; }
+
+  .feedback.good {
+    background: rgba(100, 190, 120, 0.08);
+    border: 1px solid #2e6e3e;
+    color: #9ddcaa;
+  }
+
+  .feedback.bad {
+    background: rgba(220, 80, 80, 0.08);
+    border: 1px solid #7a2e2e;
+    color: #e09090;
+  }
+
+  .feedback strong { font-weight: 500; }
+
+  .next-btn {
+    margin-top: 1.25rem;
+    width: 100%;
+    background: #c8a96e;
+    border: none;
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    color: #0f0f0f;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    display: none;
+  }
+
+  .next-btn:hover { background: #d4b87a; }
+  .next-btn:active { transform: scale(0.98); }
+
+  .end-card {
+    text-align: center;
+    padding: 3rem 2rem;
+    display: none;
+  }
+
+  .end-score {
+    font-family: 'DM Serif Display', serif;
+    font-size: 5rem;
+    font-weight: 400;
+    color: #c8a96e;
+    line-height: 1;
+    margin: 1rem 0 0.5rem;
+  }
+
+  .end-denom {
+    font-size: 1.5rem;
+    color: #555;
+  }
+
+  .end-msg {
+    font-size: 15px;
+    color: #888;
+    margin: 0.75rem 0 2rem;
+    line-height: 1.6;
+  }
+
+  .restart-btn {
+    background: transparent;
+    border: 1px solid #444;
+    border-radius: 10px;
+    padding: 12px 28px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: #ccc;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+
+  .restart-btn:hover { border-color: #c8a96e; color: #c8a96e; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>Auto Insurance Quiz</h1>
+    <p>Pick the right answer for each scenario</p>
+  </div>
+
+  <div class="score-row">
+    <div>
+      <div class="score-num" id="score-display">0 / 0</div>
+      <div class="score-sub">correct</div>
+    </div>
+    <div class="progress"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+    <div class="q-counter" id="q-counter">Q 1 of 6</div>
+  </div>
+
+  <div class="card" id="qcard">
+    <div class="tag" id="q-tag">scenario</div>
+    <div class="scenario" id="q-text"></div>
+    <div class="choices" id="choices"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQ()">Next question →</button>
+  </div>
+
+  <div class="card end-card" id="end-card">
+    <div class="tag">results</div>
+    <div class="end-score" id="end-score"></div>
+    <div class="end-denom" id="end-denom"></div>
+    <div class="end-msg" id="end-msg"></div>
+    <button class="restart-btn" onclick="restart()">Play again</button>
+  </div>
+</div>
+
+<script>
+const qs = [
+  {
+    tag: "parking lot accident",
+    scenario: "You back into another car in a parking lot, denting their bumper. Which coverage pays for the OTHER person's car repairs?",
+    choices: ["Collision coverage", "Liability coverage", "Comprehensive coverage", "No coverage applies"],
+    answer: 1,
+    explain: "Liability pays for damage you cause to others — that's its whole job. No deductible applies either, so the other driver's repairs are covered directly."
+  },
+  {
+    tag: "solo crash",
+    scenario: "You swerve to avoid a pothole and hit a guardrail. You only have liability coverage. What happens to your car repairs?",
+    choices: ["Liability covers it", "Comprehensive covers it", "You pay entirely out of pocket", "Your deductible covers it"],
+    answer: 2,
+    explain: "Liability only covers damage to others. Since this is your car in a solo crash, you'd need collision coverage — which you don't have. You're on the hook for 100% of repairs."
+  },
+  {
+    tag: "hailstorm",
+    scenario: "A hailstorm leaves 40 dents across your hood and roof. Which coverage handles this?",
+    choices: ["Collision coverage", "Liability coverage", "Comprehensive coverage", "This isn't covered"],
+    answer: 2,
+    explain: "Hail is a classic comprehensive claim — it covers non-collision damage like weather, falling objects, theft, and fire. Collision is only for crashes."
+  },
+  {
+    tag: "small fender-bender",
+    scenario: "A shopping cart rolls into your car causing $600 in damage. Your deductible is $1,000. Should you file a collision claim?",
+    choices: ["Yes, file immediately", "No — insurance pays nothing and a claim may raise your premium", "Yes, liability will cover it", "Only if the store is at fault"],
+    answer: 1,
+    explain: "Since the damage ($600) is less than your deductible ($1,000), insurance pays nothing — you'd pay the full $600 out of pocket either way. Filing a claim anyway could flag you as higher risk and raise your premium."
+  },
+  {
+    tag: "deer collision",
+    scenario: "A deer jumps in front of your car and you hit it. Which coverage applies?",
+    choices: ["Collision — you hit something", "Comprehensive — it's an animal", "Liability — the deer caused it", "Neither"],
+    answer: 1,
+    explain: "Counterintuitively, hitting an animal is covered by comprehensive, not collision. Comprehensive covers non-collision incidents including animal collisions, theft, and weather damage."
+  },
+  {
+    tag: "deductible math",
+    scenario: "Your car needs $3,500 in repairs after an accident. Your collision deductible is $500. How much does insurance pay?",
+    choices: ["$3,500", "$500", "$3,000", "$4,000"],
+    answer: 2,
+    explain: "You pay the first $500 (your deductible), then insurance covers the rest. $3,500 − $500 = $3,000 from insurance."
+  }
+];
+
+let cur = 0, score = 0, answered = false;
+const order = [...Array(qs.length).keys()].sort(() => Math.random() - 0.5);
+
+function render() {
+  const q = qs[order[cur]];
+  document.getElementById('q-tag').textContent = q.tag;
+  document.getElementById('q-text').textContent = q.scenario;
+  document.getElementById('q-counter').textContent = `Q ${cur + 1} of ${qs.length}`;
+  document.getElementById('prog').style.width = (cur / qs.length * 100) + '%';
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  fb.textContent = '';
+  document.getElementById('next-btn').style.display = 'none';
+  answered = false;
+
+  const box = document.getElementById('choices');
+  box.innerHTML = '';
+  q.choices.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice';
+    btn.textContent = c;
+    btn.onclick = () => pick(i, btn);
+    box.appendChild(btn);
+  });
+}
+
+function pick(idx, btn) {
+  if (answered) return;
+  answered = true;
+  const q = qs[order[cur]];
+  const btns = document.querySelectorAll('.choice');
+  btns.forEach(b => b.disabled = true);
+  btns[q.answer].classList.add('reveal');
+
+  const fb = document.getElementById('feedback');
+  if (idx === q.answer) {
+    score++;
+    btn.classList.add('correct');
+    fb.className = 'feedback good show';
+    fb.innerHTML = '<strong>Correct!</strong> ' + q.explain;
+  } else {
+    btn.classList.add('wrong');
+    fb.className = 'feedback bad show';
+    fb.innerHTML = '<strong>Not quite.</strong> ' + q.explain;
+  }
+
+  document.getElementById('score-display').textContent = score + ' / ' + (cur + 1);
+
+  if (cur < qs.length - 1) {
+    document.getElementById('next-btn').style.display = 'block';
+  } else {
+    setTimeout(showEnd, 1400);
+  }
+}
+
+function nextQ() { cur++; render(); }
+
+function showEnd() {
+  document.getElementById('qcard').style.display = 'none';
+  const ec = document.getElementById('end-card');
+  ec.style.display = 'block';
+  document.getElementById('end-score').textContent = score;
+  document.getElementById('end-denom').textContent = '/ ' + qs.length;
+  const pct = score / qs.length;
+  document.getElementById('end-msg').textContent =
+    pct === 1 ? "Perfect score! You could teach this class." :
+    pct >= 0.67 ? "Solid — you know your coverage types." :
+    "Good effort! Review the explanations and try again.";
+}
+
+function restart() {
+  cur = 0; score = 0;
+  order.sort(() => Math.random() - 0.5);
+  document.getElementById('qcard').style.display = 'block';
+  document.getElementById('end-card').style.display = 'none';
+  document.getElementById('score-display').textContent = '0 / 0';
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
